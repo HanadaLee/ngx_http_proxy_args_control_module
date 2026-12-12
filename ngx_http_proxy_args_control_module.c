@@ -32,77 +32,78 @@ typedef enum {
 
 
 typedef struct {
-    ngx_uint_t                               opcode;
-    ngx_str_t                                name;
-    ngx_array_t                             *name_list;
-    ngx_http_complex_value_t                *value;
+    ngx_uint_t                 opcode;
+    ngx_str_t                  name;
+    ngx_array_t               *name_list;
+    ngx_http_complex_value_t  *value;
 #if (NGX_EXPR)
-    ngx_expr_when_id_t                       expr_id;
+    ngx_expr_when_id_t         expr_id;
 #else
-    ngx_http_complex_value_t                *filter;
-    ngx_flag_t                               negative;
+    ngx_http_complex_value_t  *filter;
+    ngx_flag_t                 negative;
 #endif
-    ngx_flag_t                               ignore_case;
-    ngx_flag_t                               next;
-    ngx_flag_t                               break_flag;
-    ngx_flag_t                               wildcard;
-    ngx_uint_t                               id;
+    ngx_flag_t                 ignore_case;
+    ngx_flag_t                 next;
+    ngx_flag_t                 break_flag;
+    ngx_flag_t                 wildcard;
+    ngx_uint_t                 slot;
+    ngx_uint_t                 folded;
+    ngx_uint_t                 insensitive;
 } ngx_http_proxy_args_control_rule_t;
 
 
 typedef struct {
-    ngx_array_t                             *rules;
-    ngx_uint_t                               rules_cnt;
+    ngx_array_t               *rules;
+    ngx_uint_t                 rules_cnt;
 } ngx_http_proxy_args_control_loc_conf_t;
 
 
 typedef struct {
-    ngx_str_t                                name;
-    ngx_str_t                                value;
-    ngx_uint_t                               has_equal;
-    ngx_uint_t                               cleared;
+    ngx_str_t                  name;
+    ngx_str_t                  value;
+    ngx_uint_t                 has_equal;
+    ngx_uint_t                 cleared;
 } ngx_http_proxy_args_control_arg_t;
 
 
 typedef struct {
-    ngx_uint_t                              *bits;
-    ngx_uint_t                               size;
+    ngx_uint_t                *bits;
+    ngx_uint_t                 size;
+    ngx_uint_t                 word;
 } ngx_http_proxy_args_control_bitmap_t;
 
 
-static ngx_int_t ngx_http_proxy_args_control_filter(
-    ngx_http_request_t *r, ngx_http_proxy_filter_ctx_t *ctx);
+static ngx_int_t ngx_http_proxy_args_control_filter(ngx_http_request_t *r,
+    ngx_http_proxy_filter_ctx_t *ctx);
 static ngx_int_t ngx_http_proxy_args_control_init(ngx_conf_t *cf);
 
 static ngx_int_t ngx_http_proxy_args_control_parse_arg_value(
     ngx_http_request_t *r, ngx_str_t *src, ngx_array_t *args);
 
-static ngx_int_t ngx_http_proxy_args_control_exec(
-    ngx_http_request_t *r, ngx_http_proxy_filter_ctx_t *ctx,
-    ngx_array_t *rules, ngx_uint_t rules_cnt);
+static ngx_int_t ngx_http_proxy_args_control_exec(ngx_http_request_t *r,
+    ngx_http_proxy_filter_ctx_t *ctx, ngx_array_t *rules, ngx_uint_t rules_cnt);
 static ngx_int_t ngx_http_proxy_args_control_parse_uri_args(
-    ngx_http_request_t *r, ngx_str_t *uri, ngx_str_t *path,
-    ngx_array_t *args);
-static ngx_int_t ngx_http_proxy_args_control_exec_rule(
-    ngx_http_request_t *r, ngx_array_t **args,
-    ngx_http_proxy_args_control_rule_t *rule,
+    ngx_http_request_t *r, ngx_str_t *uri, ngx_str_t *path, ngx_array_t *args);
+static ngx_int_t ngx_http_proxy_args_control_exec_rule(ngx_http_request_t *r,
+    ngx_array_t *arguments, ngx_http_proxy_args_control_rule_t *rule,
     ngx_uint_t *changed);
-static ngx_int_t ngx_http_proxy_args_control_rebuild_uri(
-    ngx_http_request_t *r, ngx_str_t *path, ngx_array_t *args,
-    ngx_str_t *uri);
-static ngx_int_t ngx_http_proxy_args_control_match_rule_name(
-    ngx_str_t *name, ngx_http_proxy_args_control_rule_t *rule);
-static ngx_int_t ngx_http_proxy_args_control_match_name(
-    ngx_str_t *name, ngx_str_t *pattern, ngx_flag_t ignore_case);
+static ngx_int_t ngx_http_proxy_args_control_rebuild_uri(ngx_http_request_t *r,
+    ngx_str_t *path, ngx_array_t *args, ngx_str_t *uri);
+static ngx_int_t ngx_http_proxy_args_control_match_rule_name(ngx_str_t *name,
+    ngx_http_proxy_args_control_rule_t *rule);
+static ngx_int_t ngx_http_proxy_args_control_match_name(ngx_str_t *name,
+    ngx_str_t *pattern, ngx_flag_t ignore_case);
 
-static char *ngx_http_proxy_args_control_directive(
-    ngx_conf_t *cf, ngx_command_t *cmd, void *conf);
+static char *ngx_http_proxy_args_control_directive(ngx_conf_t *cf,
+    ngx_command_t *cmd, void *conf);
 
-static void *ngx_http_proxy_args_control_create_loc_conf(
-    ngx_conf_t *cf);
-static char *ngx_http_proxy_args_control_merge_loc_conf(
-    ngx_conf_t *cf, void *parent, void *child);
+static void *ngx_http_proxy_args_control_create_loc_conf(ngx_conf_t *cf);
+static char *ngx_http_proxy_args_control_merge_loc_conf(ngx_conf_t *cf,
+    void *parent, void *child);
 
+static void ngx_http_proxy_args_control_index(
+    ngx_http_proxy_args_control_loc_conf_t *conf,
+    ngx_http_proxy_args_control_rule_t *rule);
 static ngx_int_t ngx_http_proxy_args_control_bitmap_init(
     ngx_http_proxy_args_control_bitmap_t *bm, ngx_uint_t size,
     ngx_pool_t *pool);
@@ -158,21 +159,70 @@ ngx_module_t  ngx_http_proxy_args_control_module = {
 };
 
 
+static void
+ngx_http_proxy_args_control_index(ngx_http_proxy_args_control_loc_conf_t *conf,
+    ngx_http_proxy_args_control_rule_t *rule)
+{
+    ngx_http_proxy_args_control_rule_t  *r;
+
+    rule->slot = NGX_CONF_UNSET_UINT;
+    rule->folded = NGX_CONF_UNSET_UINT;
+    rule->insensitive = NGX_CONF_UNSET_UINT;
+
+    if (rule->wildcard || rule->opcode == NGX_HTTP_PROXY_ARGS_CONTROL_KEEP) {
+        return;
+    }
+
+    for (r = conf->rules->elts; r < rule; r++) {
+        if (r->wildcard
+            || r->opcode == NGX_HTTP_PROXY_ARGS_CONTROL_KEEP
+            || r->name.len != rule->name.len
+            || ngx_strncasecmp(r->name.data, rule->name.data, r->name.len)
+               != 0)
+        {
+            continue;
+        }
+
+        /* A case-insensitive rule conflicts with every spelling. */
+        if (r->folded == NGX_CONF_UNSET_UINT) {
+            r->folded = conf->rules_cnt++;
+            r->insensitive = conf->rules_cnt++;
+        }
+
+        rule->folded = r->folded;
+        rule->insensitive = r->insensitive;
+
+        if (ngx_strncmp(r->name.data, rule->name.data, r->name.len) != 0) {
+            continue;
+        }
+
+        if (r->slot == NGX_CONF_UNSET_UINT) {
+            r->slot = conf->rules_cnt++;
+        }
+
+        rule->slot = r->slot;
+
+        return;
+    }
+}
+
+
 static ngx_int_t
 ngx_http_proxy_args_control_bitmap_init(
-    ngx_http_proxy_args_control_bitmap_t *bm, ngx_uint_t size,
-    ngx_pool_t *pool)
+    ngx_http_proxy_args_control_bitmap_t *bm, ngx_uint_t size, ngx_pool_t *pool)
 {
     ngx_uint_t  n;
 
     bm->size = size;
-    bm->bits = NULL;
 
-    if (size == 0) {
+    if (size <= NGX_PTR_SIZE * 8) {
+        bm->word = 0;
+        bm->bits = &bm->word;
+
         return NGX_OK;
     }
 
-    n = (size + NGX_INT_T_LEN - 1) / NGX_INT_T_LEN;
+    n = (size - 1) / (NGX_PTR_SIZE * 8) + 1;
 
     bm->bits = ngx_pcalloc(pool, n * sizeof(ngx_uint_t));
     if (bm->bits == NULL) {
@@ -184,12 +234,12 @@ ngx_http_proxy_args_control_bitmap_init(
 
 
 static void
-ngx_http_proxy_args_control_bitmap_set(
-    ngx_http_proxy_args_control_bitmap_t *bm, ngx_uint_t bit)
+ngx_http_proxy_args_control_bitmap_set(ngx_http_proxy_args_control_bitmap_t *bm,
+    ngx_uint_t bit)
 {
-    if (bm->bits && bit < bm->size) {
-        bm->bits[bit / NGX_INT_T_LEN]
-            |= (ngx_uint_t) 1 << (bit % NGX_INT_T_LEN);
+    if (bit < bm->size) {
+        bm->bits[bit / (NGX_PTR_SIZE * 8)]
+            |= (ngx_uint_t) 1 << (bit % (NGX_PTR_SIZE * 8));
     }
 }
 
@@ -198,12 +248,12 @@ static ngx_int_t
 ngx_http_proxy_args_control_bitmap_isset(
     ngx_http_proxy_args_control_bitmap_t *bm, ngx_uint_t bit)
 {
-    if (bm->bits == NULL || bit >= bm->size) {
+    if (bit >= bm->size) {
         return NGX_DECLINED;
     }
 
-    if ((bm->bits[bit / NGX_INT_T_LEN]
-         & ((ngx_uint_t) 1 << (bit % NGX_INT_T_LEN)))
+    if ((bm->bits[bit / (NGX_PTR_SIZE * 8)]
+         & ((ngx_uint_t) 1 << (bit % (NGX_PTR_SIZE * 8))))
         == 0)
     {
         return NGX_DECLINED;
@@ -217,8 +267,8 @@ static ngx_int_t
 ngx_http_proxy_args_control_parse_arg_value(ngx_http_request_t *r,
     ngx_str_t *src, ngx_array_t *args)
 {
-    u_char                            *start, *end, *last, *eq;
-    ngx_http_proxy_args_control_arg_t *arg;
+    u_char                             *start, *end, *last, *eq;
+    ngx_http_proxy_args_control_arg_t  *arg;
 
     if (src == NULL || src->len == 0) {
         return NGX_OK;
@@ -275,11 +325,9 @@ ngx_http_proxy_args_control_filter(ngx_http_request_t *r,
     ngx_int_t                                rc;
     ngx_http_proxy_args_control_loc_conf_t  *clcf;
 
-    clcf = ngx_http_get_module_loc_conf(r,
-                                        ngx_http_proxy_args_control_module);
+    clcf = ngx_http_get_module_loc_conf(r, ngx_http_proxy_args_control_module);
 
-    rc = ngx_http_proxy_args_control_exec(r, ctx, clcf->rules,
-                                          clcf->rules_cnt);
+    rc = ngx_http_proxy_args_control_exec(r, ctx, clcf->rules, clcf->rules_cnt);
     if (rc != NGX_OK) {
         return rc;
     }
@@ -290,13 +338,12 @@ ngx_http_proxy_args_control_filter(ngx_http_request_t *r,
 
 static ngx_int_t
 ngx_http_proxy_args_control_exec(ngx_http_request_t *r,
-    ngx_http_proxy_filter_ctx_t *ctx, ngx_array_t *rules,
-    ngx_uint_t rules_cnt)
+    ngx_http_proxy_filter_ctx_t *ctx, ngx_array_t *rules, ngx_uint_t rules_cnt)
 {
     ngx_int_t                             rc;
     ngx_str_t                            *uri;
     ngx_str_t                             path, new_uri;
-    ngx_uint_t                            i, j;
+    ngx_uint_t                            i, bit;
     ngx_uint_t                            changed, filtered;
     ngx_array_t                          *args;
     ngx_http_proxy_args_control_rule_t   *rule;
@@ -333,43 +380,21 @@ ngx_http_proxy_args_control_exec(ngx_http_request_t *r,
 
     for (i = 0; i < rules->nelts; i++) {
 
-        if (!rule[i].wildcard
-            && rule[i].opcode != NGX_HTTP_PROXY_ARGS_CONTROL_KEEP)
-        {
-            for (j = 0; j < i; j++) {
-                if (rule[j].wildcard
-                    || rule[j].opcode == NGX_HTTP_PROXY_ARGS_CONTROL_KEEP)
-                {
-                    continue;
-                }
+        if (rule[i].folded != NGX_CONF_UNSET_UINT) {
+            bit = rule[i].ignore_case ? rule[i].folded : rule[i].insensitive;
 
-                if (ngx_http_proxy_args_control_match_name(
-                        &rule[i].name, &rule[j].name,
-                        rule[i].ignore_case || rule[j].ignore_case)
-                    != NGX_OK)
-                {
-                    continue;
-                }
-
-                if (ngx_http_proxy_args_control_bitmap_isset(&locked,
-                                                             rule[j].id)
-                    != NGX_OK)
-                {
-                    continue;
-                }
-
-                break;
-            }
-
-            if (j < i) {
+            if (ngx_http_proxy_args_control_bitmap_isset(&locked, bit) == NGX_OK
+                || ngx_http_proxy_args_control_bitmap_isset(&locked,
+                                                            rule[i].slot)
+                   == NGX_OK)
+            {
                 continue;
             }
         }
 
         changed = 0;
-        rc = ngx_http_proxy_args_control_exec_rule(r, &args, &rule[i],
-                                                   &changed);
 
+        rc = ngx_http_proxy_args_control_exec_rule(r, args, &rule[i], &changed);
         if (rc == NGX_ERROR) {
             return rc;
         }
@@ -382,11 +407,12 @@ ngx_http_proxy_args_control_exec(ngx_http_request_t *r,
             filtered = 1;
         }
 
-        if (!rule[i].wildcard
-            && !rule[i].next
-            && rule[i].opcode != NGX_HTTP_PROXY_ARGS_CONTROL_KEEP)
-        {
-            ngx_http_proxy_args_control_bitmap_set(&locked, rule[i].id);
+        if (!rule[i].next && rule[i].folded != NGX_CONF_UNSET_UINT) {
+            ngx_http_proxy_args_control_bitmap_set(&locked, rule[i].folded);
+
+            bit = rule[i].ignore_case ? rule[i].insensitive : rule[i].slot;
+
+            ngx_http_proxy_args_control_bitmap_set(&locked, bit);
         }
 
         if (rule[i].break_flag) {
@@ -412,8 +438,8 @@ static ngx_int_t
 ngx_http_proxy_args_control_parse_uri_args(ngx_http_request_t *r,
     ngx_str_t *uri, ngx_str_t *path, ngx_array_t *args)
 {
-    u_char     *last, *p;
-    ngx_str_t   query;
+    u_char    *last, *p;
+    ngx_str_t  query;
 
     last = uri->data + uri->len;
     p = ngx_strlchr(uri->data, last, '?');
@@ -436,19 +462,17 @@ ngx_http_proxy_args_control_parse_uri_args(ngx_http_request_t *r,
 
 static ngx_int_t
 ngx_http_proxy_args_control_exec_rule(ngx_http_request_t *r,
-    ngx_array_t **arguments, ngx_http_proxy_args_control_rule_t *rule,
+    ngx_array_t *arguments, ngx_http_proxy_args_control_rule_t *rule,
     ngx_uint_t *changed)
 {
     ngx_str_t                           value, *n;
-    ngx_uint_t                          i, j, found, matched;
-    ngx_array_t                        *new_arguments;
-    ngx_http_proxy_args_control_arg_t  *argument, *new_argument;
+    ngx_uint_t                          i, j, found, matched, kept;
+    ngx_http_proxy_args_control_arg_t  *argument;
 
     *changed = 0;
 
 #if (NGX_EXPR)
-    if (ngx_http_expr_get_result(r, rule->expr_id) != NGX_EXPR_WHEN_HIT)
-    {
+    if (ngx_http_expr_get_result(r, rule->expr_id) != NGX_EXPR_WHEN_HIT) {
         return NGX_DECLINED;
     }
 #else
@@ -474,11 +498,10 @@ ngx_http_proxy_args_control_exec_rule(ngx_http_request_t *r,
         return NGX_OK;
     }
 
-    argument = (*arguments)->elts;
+    argument = arguments->elts;
 
     if (rule->opcode == NGX_HTTP_PROXY_ARGS_CONTROL_CLEAR_ALL) {
-
-        for (i = 0; i < (*arguments)->nelts; i++) {
+        for (i = 0; i < arguments->nelts; i++) {
             if (argument[i].cleared) {
                 continue;
             }
@@ -491,14 +514,9 @@ ngx_http_proxy_args_control_exec_rule(ngx_http_request_t *r,
     }
 
     if (rule->opcode == NGX_HTTP_PROXY_ARGS_CONTROL_KEEP) {
-        new_arguments =
-            ngx_array_create(r->pool, ngx_max(rule->name_list->nelts, 4),
-                             sizeof(ngx_http_proxy_args_control_arg_t));
-        if (new_arguments == NULL) {
-            return NGX_ERROR;
-        }
+        kept = 0;
 
-        for (i = 0; i < (*arguments)->nelts; i++) {
+        for (i = 0; i < arguments->nelts; i++) {
             if (argument[i].cleared) {
                 continue;
             }
@@ -521,16 +539,14 @@ ngx_http_proxy_args_control_exec_rule(ngx_http_request_t *r,
                 continue;
             }
 
-            new_argument = ngx_array_push(new_arguments);
-            if (new_argument == NULL) {
-                return NGX_ERROR;
+            if (kept != i) {
+                argument[kept] = argument[i];
             }
 
-            *new_argument = argument[i];
+            kept++;
         }
 
-        *arguments = new_arguments;
-
+        arguments->nelts = kept;
         *changed = 1;
 
         return NGX_OK;
@@ -547,7 +563,7 @@ ngx_http_proxy_args_control_exec_rule(ngx_http_request_t *r,
             return NGX_OK;
         }
 
-        argument = ngx_array_push(*arguments);
+        argument = ngx_array_push(arguments);
         if (argument == NULL) {
             return NGX_ERROR;
         }
@@ -562,9 +578,9 @@ ngx_http_proxy_args_control_exec_rule(ngx_http_request_t *r,
     }
 
     found = 0;
-    argument = (*arguments)->elts;
+    argument = arguments->elts;
 
-    for (i = 0; i < (*arguments)->nelts; i++) {
+    for (i = 0; i < arguments->nelts; i++) {
         if (argument[i].cleared) {
             continue;
         }
@@ -608,7 +624,7 @@ ngx_http_proxy_args_control_exec_rule(ngx_http_request_t *r,
         return NGX_OK;
     }
 
-    argument = ngx_array_push(*arguments);
+    argument = ngx_array_push(arguments);
     if (argument == NULL) {
         return NGX_ERROR;
     }
@@ -624,8 +640,8 @@ ngx_http_proxy_args_control_exec_rule(ngx_http_request_t *r,
 
 
 static ngx_int_t
-ngx_http_proxy_args_control_rebuild_uri(ngx_http_request_t *r,
-    ngx_str_t *path, ngx_array_t *args, ngx_str_t *uri)
+ngx_http_proxy_args_control_rebuild_uri(ngx_http_request_t *r, ngx_str_t *path,
+    ngx_array_t *args, ngx_str_t *uri)
 {
     size_t                              args_len, len;
     u_char                             *p;
@@ -746,8 +762,8 @@ ngx_http_proxy_args_control_match_rule_name(ngx_str_t *name,
 
 
 static ngx_int_t
-ngx_http_proxy_args_control_match_name(ngx_str_t *name,
-    ngx_str_t *pattern, ngx_flag_t ignore_case)
+ngx_http_proxy_args_control_match_name(ngx_str_t *name, ngx_str_t *pattern,
+    ngx_flag_t ignore_case)
 {
     if (name->len != pattern->len) {
         return NGX_DECLINED;
@@ -776,8 +792,8 @@ ngx_http_proxy_args_control_match_name(ngx_str_t *name,
 static ngx_int_t
 ngx_http_proxy_args_control_init(ngx_conf_t *cf)
 {
-    ngx_http_proxy_filter_pt          *h;
-    ngx_http_proxy_filter_main_conf_t *pmcf;
+    ngx_http_proxy_filter_pt           *h;
+    ngx_http_proxy_filter_main_conf_t  *pmcf;
 
     pmcf = ngx_http_conf_get_module_main_conf(cf, ngx_http_proxy_filter_module);
     if (pmcf == NULL) {
@@ -796,10 +812,10 @@ ngx_http_proxy_args_control_init(ngx_conf_t *cf)
 
 
 static char *
-ngx_http_proxy_args_control_directive(ngx_conf_t *cf,
-    ngx_command_t *cmd, void *conf)
+ngx_http_proxy_args_control_directive(ngx_conf_t *cf, ngx_command_t *cmd,
+    void *conf)
 {
-    ngx_http_proxy_args_control_loc_conf_t *clcf = conf;
+    ngx_http_proxy_args_control_loc_conf_t  *clcf = conf;
 
     ngx_str_t                           *arg, *n;
 #if !(NGX_EXPR)
@@ -965,7 +981,8 @@ ngx_http_proxy_args_control_directive(ngx_conf_t *cf,
         }
 
         if (cur >= cf->args->nelts) {
-            rule->id = clcf->rules_cnt++;
+            ngx_http_proxy_args_control_index(clcf, rule);
+
             return NGX_CONF_OK;
         }
 
@@ -1078,7 +1095,7 @@ ngx_http_proxy_args_control_directive(ngx_conf_t *cf,
         return NGX_CONF_ERROR;
     }
 
-    rule->id = clcf->rules_cnt++;
+    ngx_http_proxy_args_control_index(clcf, rule);
 
     return NGX_CONF_OK;
 }
@@ -1100,21 +1117,22 @@ ngx_http_proxy_args_control_create_loc_conf(ngx_conf_t *cf)
 
 
 static char *
-ngx_http_proxy_args_control_merge_loc_conf(ngx_conf_t *cf,
-    void *parent, void *child)
+ngx_http_proxy_args_control_merge_loc_conf(ngx_conf_t *cf, void *parent,
+    void *child)
 {
     ngx_http_proxy_args_control_loc_conf_t  *prev = parent;
     ngx_http_proxy_args_control_loc_conf_t  *conf = child;
 
-    ngx_flag_t                            conditional;
-    ngx_uint_t                            i, j, orig_len, prev_len,
-                                          copy_count, pos;
+    ngx_flag_t                            conditional, ignore_case;
+    ngx_uint_t                            i, j, orig_len, prev_len;
+    ngx_uint_t                            copy_count, pos;
     ngx_http_proxy_args_control_rule_t   *prev_r, *r;
     ngx_http_proxy_args_control_bitmap_t  disable_map;
 
     if (conf->rules == NULL || conf->rules->nelts == 0) {
         conf->rules = prev->rules;
         conf->rules_cnt = prev->rules_cnt;
+
         return NGX_CONF_OK;
     }
 
@@ -1128,7 +1146,7 @@ ngx_http_proxy_args_control_merge_loc_conf(ngx_conf_t *cf,
     r = conf->rules->elts;
     prev_r = prev->rules->elts;
 
-    if (ngx_http_proxy_args_control_bitmap_init(&disable_map, prev->rules_cnt,
+    if (ngx_http_proxy_args_control_bitmap_init(&disable_map, prev_len,
                                                 cf->pool)
         != NGX_OK)
     {
@@ -1138,12 +1156,13 @@ ngx_http_proxy_args_control_merge_loc_conf(ngx_conf_t *cf,
     for (i = 0; i < orig_len; i++) {
 
 #if (NGX_EXPR)
-        conditional = r[i].expr_id != NGX_EXPR_NO_WHEN_ID;
+        conditional = (r[i].expr_id != NGX_EXPR_NO_WHEN_ID);
 #else
-        conditional = r[i].filter != NULL;
+        conditional = (r[i].filter != NULL);
 #endif
 
-        if (conditional || r[i].next
+        if (conditional
+            || r[i].next
             || r[i].opcode == NGX_HTTP_PROXY_ARGS_CONTROL_KEEP
             || r[i].wildcard)
         {
@@ -1156,22 +1175,24 @@ ngx_http_proxy_args_control_merge_loc_conf(ngx_conf_t *cf,
                 continue;
             }
 
-            if (ngx_http_proxy_args_control_match_name(
-                    &r[i].name, &prev_r[j].name,
-                    r[i].ignore_case || prev_r[j].ignore_case)
+            ignore_case = (r[i].ignore_case || prev_r[j].ignore_case);
+
+            if (ngx_http_proxy_args_control_match_name(&r[i].name,
+                                                       &prev_r[j].name,
+                                                       ignore_case)
                 != NGX_OK)
             {
                 continue;
             }
 
-            ngx_http_proxy_args_control_bitmap_set(&disable_map, prev_r[j].id);
+            ngx_http_proxy_args_control_bitmap_set(&disable_map, j);
         }
     }
 
     copy_count = 0;
 
     for (j = 0; j < prev_len; j++) {
-        if (ngx_http_proxy_args_control_bitmap_isset(&disable_map, prev_r[j].id)
+        if (ngx_http_proxy_args_control_bitmap_isset(&disable_map, j)
             != NGX_OK)
         {
             copy_count++;
@@ -1187,8 +1208,7 @@ ngx_http_proxy_args_control_merge_loc_conf(ngx_conf_t *cf,
         pos = orig_len;
 
         for (j = 0; j < prev_len; j++) {
-            if (ngx_http_proxy_args_control_bitmap_isset(&disable_map,
-                                                         prev_r[j].id)
+            if (ngx_http_proxy_args_control_bitmap_isset(&disable_map, j)
                 != NGX_OK)
             {
                 r[pos++] = prev_r[j];
@@ -1198,11 +1218,9 @@ ngx_http_proxy_args_control_merge_loc_conf(ngx_conf_t *cf,
 
     r = conf->rules->elts;
 
-    for (i = 0; i < conf->rules->nelts; i++) {
-        r[i].id = i;
+    for (i = orig_len; i < conf->rules->nelts; i++) {
+        ngx_http_proxy_args_control_index(conf, &r[i]);
     }
-
-    conf->rules_cnt = conf->rules->nelts;
 
     return NGX_CONF_OK;
 }
