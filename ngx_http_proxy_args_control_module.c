@@ -365,6 +365,7 @@ ngx_http_proxy_args_control_exec(ngx_http_request_t *r,
         return NGX_ERROR;
     }
 
+    ngx_str_null(&path);
     args = NULL;
     filtered = 0;
     rule = rules->elts;
